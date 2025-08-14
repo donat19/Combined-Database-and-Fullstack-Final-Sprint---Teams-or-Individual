@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Notification App</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('partials/header') %>
+    
+    <div class="container">
+        <div class="admin-panel">
+            <h2>Admin Panel</h2>
+            <p>Send notifications to all connected users</p>
+            
+            <div class="send-notification-section">
+                <form id="notification-form" class="notification-form">
+                    <div class="form-group">
+                        <label for="notification-content">Notification Message:</label>
+                        <textarea 
+                            id="notification-content" 
+                            name="content" 
+                            placeholder="Enter your notification message here..."
+                            required
+                            maxlength="500"
+                            rows="4"
+                        ></textarea>
+                        <small>Maximum 500 characters</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Send Notification</button>
+                </form>
+                
+                <div id="message-status" class="message-status"></div>
+            </div>
+            
+            <div class="admin-info">
+                <h3>Instructions</h3>
+                <ul>
+                    <li>Type your message in the text area above</li>
+                    <li>Click "Send Notification" to broadcast to all logged-in users</li>
+                    <li>Notifications are sent in real-time via WebSocket</li>
+                    <li>All notifications are saved to the database</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('notification-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const content = document.getElementById('notification-content').value.trim();
+            const statusDiv = document.getElementById('message-status');
+            const submitBtn = this.querySelector('button[type="submit"]');
+            
+            if (!content) {
+                showStatus('Please enter a notification message', 'error');
+                return;
+            }
+            
+            // Disable submit button during request
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending...';
+            
+            try {
+                const response = await fetch('/admin/send-notification', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ content })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showStatus('Notification sent successfully!', 'success');
+                    document.getElementById('notification-content').value = '';
+                } else {
+                    showStatus(result.error || 'Failed to send notification', 'error');
+                }
+            } catch (error) {
+                console.error('Error sending notification:', error);
+                showStatus('Network error. Please try again.', 'error');
+            } finally {
+                // Re-enable submit button
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Send Notification';
+            }
+        });
+        
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('message-status');
+            statusDiv.textContent = message;
+            statusDiv.className = `message-status ${type}`;
+            
+            // Clear status after 5 seconds
+            setTimeout(() => {
+                statusDiv.textContent = '';
+                statusDiv.className = 'message-status';
+            }, 5000);
+        }
+        
+        // Character counter for textarea
+        const textarea = document.getElementById('notification-content');
+        const maxLength = 500;
+        
+        // Create character counter element
+        const charCounter = document.createElement('div');
+        charCounter.className = 'char-counter';
+        charCounter.textContent = `0/${maxLength}`;
+        textarea.parentNode.appendChild(charCounter);
+        
+        textarea.addEventListener('input', function() {
+            const currentLength = this.value.length;
+            charCounter.textContent = `${currentLength}/${maxLength}`;
+            
+            if (currentLength > maxLength * 0.9) {
+                charCounter.style.color = '#e74c3c';
+            } else {
+                charCounter.style.color = '#666';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Notification App</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('partials/header') %>
+    
+    <div class="container">
+        <div class="dashboard">
+            <h2>Real-Time Notifications</h2>
+            <p>Welcome to your dashboard! Notifications will appear here in real-time.</p>
+            
+            <div class="notifications-container">
+                <div id="notifications-list">
+                    <% if (notifications && notifications.length > 0) { %>
+                        <% notifications.forEach(notification => { %>
+                            <div class="notification-item">
+                                <div class="notification-content">
+                                    <%= notification.content %>
+                                </div>
+                                <div class="notification-meta">
+                                    <span class="notification-sender">From: <%= notification.sender %></span>
+                                    <span class="notification-time">
+                                        <%= new Date(notification.timestamp).toLocaleString() %>
+                                    </span>
+                                </div>
+                            </div>
+                        <% }) %>
+                    <% } else { %>
+                        <div class="no-notifications">
+                            <p>No notifications yet. They will appear here when sent!</p>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // WebSocket connection for real-time notifications
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
+        
+        ws.onopen = function(event) {
+            console.log('Connected to WebSocket server');
+        };
+        
+        ws.onmessage = function(event) {
+            const data = JSON.parse(event.data);
+            if (data.type === 'notification') {
+                addNotificationToList(data);
+            }
+        };
+        
+        ws.onclose = function(event) {
+            console.log('WebSocket connection closed');
+        };
+        
+        ws.onerror = function(error) {
+            console.error('WebSocket error:', error);
+        };
+        
+        function addNotificationToList(notification) {
+            const notificationsList = document.getElementById('notifications-list');
+            const noNotifications = notificationsList.querySelector('.no-notifications');
+            
+            // Remove "no notifications" message if it exists
+            if (noNotifications) {
+                noNotifications.remove();
+            }
+            
+            // Create new notification element
+            const notificationElement = document.createElement('div');
+            notificationElement.className = 'notification-item new-notification';
+            notificationElement.innerHTML = `
+                <div class="notification-content">
+                    ${notification.content}
+                </div>
+                <div class="notification-meta">
+                    <span class="notification-sender">From: ${notification.sender}</span>
+                    <span class="notification-time">
+                        ${new Date(notification.timestamp).toLocaleString()}
+                    </span>
+                </div>
+            `;
+            
+            // Add to top of list
+            notificationsList.insertBefore(notificationElement, notificationsList.firstChild);
+            
+            // Remove the new-notification class after animation
+            setTimeout(() => {
+                notificationElement.classList.remove('new-notification');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

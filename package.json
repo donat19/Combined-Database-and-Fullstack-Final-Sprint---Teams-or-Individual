@@ -1,0 +1,31 @@
+{
+  "name": "notification-app",
+  "version": "1.0.0",
+  "description": "Real-time notification application with Express, MongoDB, and WebSockets",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "express-ws": "^5.0.2",
+    "ejs": "^3.1.9",
+    "mongoose": "^7.5.0",
+    "bcrypt": "^5.1.0",
+    "express-session": "^1.17.3",
+    "body-parser": "^1.20.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": [
+    "express",
+    "mongodb",
+    "websockets",
+    "notifications",
+    "ejs"
+  ],
+  "author": "",
+  "license": "ISC"
+}
